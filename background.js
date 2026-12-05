@@ -12,6 +12,11 @@ chrome.runtime.onStartup.addListener(() => { setupAlarm(); refresh(); });
 chrome.alarms.onAlarm.addListener((a) => { if (a.name === REFRESH_ALARM) refresh(); });
 chrome.runtime.onMessage.addListener((msg) => { if (msg?.type === "refresh") refresh(); });
 
+// As soon as a portal tab finishes loading (e.g. right after signing in again), refresh the badge.
+chrome.tabs.onUpdated.addListener((_id, info, tab) => {
+  if (info.status === "complete" && tab.url?.startsWith(PORTAL)) refresh();
+});
+
 chrome.notifications.onClicked.addListener((id) => {
   const kind = id.split(":")[1];   // "<date>:<kind>:<slot>"
   const path = kind === "timesheet" ? "/my-timesheet" : "/me";
@@ -64,8 +69,9 @@ async function refresh() {
   let data;
   try {
     data = await loadToday(session);
-  } catch {
-    setBadge("?", "#71717a", "Cloudstine Portal — couldn't reach the server");
+  } catch (e) {
+    if (e.code === 401) setBadge("!", "#dc2626", "Cloudstine Portal — session expired, open the portal to sign in again");
+    else setBadge("?", "#71717a", "Cloudstine Portal — couldn't reach the server");
     return;
   }
 

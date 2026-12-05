@@ -20,6 +20,18 @@ function openPortal(path) {
   window.close();
 }
 
+/** Portal session / API token expired: swap the popup for a clear "sign in again" screen. */
+function showExpired() {
+  clearInterval(ticker);
+  $("signedIn").hidden = true;
+  $("warn").hidden = true;
+  $("signedOut").hidden = false;
+  $("signedOutText").textContent = "Your portal session expired. Open the portal and sign in again — this popup will work again right after.";
+  $("openLogin").textContent = "Open the portal to sign in";
+  $("openLogin").onclick = () => openPortal("/me");   // the portal sends expired sessions to its login page
+  $("sub").textContent = "Session expired";
+}
+
 function showError(msg) {
   const el = $("error");
   el.textContent = msg || "";
@@ -89,6 +101,7 @@ async function toggle() {
     fetchedAt = Date.now();
     chrome.runtime.sendMessage({ type: "refresh" });   // update the toolbar badge now
   } catch (e) {
+    if (e.code === 401) { showExpired(); return; }
     showError(e.message || "Action failed");
     btn.textContent = original;
   } finally {
@@ -135,7 +148,8 @@ async function init() {
     startTicker();
     renderInbox();
   } catch (e) {
-    showError(e.code === 401 ? "Your portal session expired. Open the portal and sign in again." : "Couldn't reach the server.");
+    if (e.code === 401) showExpired();
+    else showError("Couldn't reach the server.");
   }
 }
 
