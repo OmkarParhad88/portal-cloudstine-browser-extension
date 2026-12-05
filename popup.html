@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cloudstine Portal</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img class="logo" src="icons/icon48.png" alt="Cloudstine">
+    <div class="who">
+      <div class="name" id="name">Cloudstine Portal</div>
+      <div class="sub" id="sub">Loading…</div>
+    </div>
+  </header>
+
+  <div id="warn" class="warn" hidden></div>
+
+  <!-- Signed-out state -->
+  <section id="signedOut" hidden>
+    <p class="muted">You're not signed in to the portal in this browser.</p>
+    <button class="btn primary" id="openLogin">Sign in to the portal</button>
+  </section>
+
+  <!-- Signed-in state -->
+  <section id="signedIn" hidden>
+    <div class="card">
+      <div class="row">
+        <span class="status" id="status"><span class="dot" id="dot"></span><span id="statusText">—</span></span>
+        <span class="mono" id="worked">00:00:00</span>
+      </div>
+      <div class="muted small" id="since"></div>
+    </div>
+
+    <button class="btn primary" id="toggle" disabled>Check in</button>
+    <div class="error" id="error" hidden></div>
+
+    <div class="card">
+      <div class="row">
+        <span>Timesheet today</span>
+        <b id="tsHours">0h</b>
+      </div>
+      <div class="muted small" id="tsHint"></div>
+    </div>
+
+    <a href="#" class="card inbox" id="inbox" data-path="/my-inbox" hidden>
+      <div class="row">
+        <span>My Inbox · pending approvals</span>
+        <b id="inboxCount" class="pill">0</b>
+      </div>
+      <div class="muted small" id="inboxHint"></div>
+    </a>
+
+    <div class="links">
+      <a href="#" data-path="/my-timesheet">Timesheet</a>
+      <a href="#" data-path="/my-leaves">Leaves</a>
+      <a href="#" data-path="/me">Dashboard</a>
+    </div>
+  </section>
+
+  <div class="foot"><a href="#" id="settings">⚙ Reminder settings</a></div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

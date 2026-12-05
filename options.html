@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Reminder settings · Cloudstine Portal Assistant</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>Reminder settings</h1>
+    <p class="muted">Times are India time (IST). A reminder repeats at the interval you set until the task is done or its stop time passes.</p>
+
+    <label class="toggle top">
+      <input type="checkbox" id="weekdaysOnly"> Weekdays only (no reminders on Saturday / Sunday)
+    </label>
+
+    <section class="card">
+      <div class="head">
+        <h2>Notification sound</h2>
+        <label class="toggle"><input type="checkbox" id="soundEnabled"> On</label>
+      </div>
+      <p class="muted">A different chime for each reminder, so you know which one it is without looking.</p>
+      <div class="grid">
+        <label>Volume <input type="range" id="soundVolume" min="0" max="100" step="5"></label>
+        <div class="sounds">
+          <button class="btn ghost" data-sound="checkin">▶ Check-in</button>
+          <button class="btn ghost" data-sound="timesheet">▶ Timesheet</button>
+          <button class="btn ghost" data-sound="checkout">▶ Check-out</button>
+        </div>
+      </div>
+    </section>
+
+    <label class="toggle top">
+      Toolbar badge shows
+      <select id="badgeMode">
+        <option value="hours">Hours worked today</option>
+        <option value="approvals">Pending My Inbox approvals (if you approve anything)</option>
+      </select>
+    </label>
+
+    <section class="card" data-rule="checkin">
+      <div class="head">
+        <h2>Check-in reminder</h2>
+        <label class="toggle"><input type="checkbox" data-field="enabled"> On</label>
+      </div>
+      <p class="muted">Remind me to check in — repeats until I check in.</p>
+      <div class="grid">
+        <label>Start at <input type="time" data-field="start"></label>
+        <label>Repeat every (minutes, 0 = once) <input type="number" min="0" max="240" data-field="repeatMinutes"></label>
+        <label>Max reminders (0 = until done) <input type="number" min="0" max="50" data-field="maxReminders"></label>
+        <label>Stop at <input type="time" data-field="stop"></label>
+      </div>
+    </section>
+
+    <section class="card" data-rule="timesheet">
+      <div class="head">
+        <h2>Timesheet reminder</h2>
+        <label class="toggle"><input type="checkbox" data-field="enabled"> On</label>
+      </div>
+      <p class="muted">Remind me to fill today's timesheet — repeats until I log hours.</p>
+      <div class="grid">
+        <label>Start at <input type="time" data-field="start"></label>
+        <label>Repeat every (minutes, 0 = once) <input type="number" min="0" max="240" data-field="repeatMinutes"></label>
+        <label>Max reminders (0 = until done) <input type="number" min="0" max="50" data-field="maxReminders"></label>
+        <label>Stop at <input type="time" data-field="stop"></label>
+      </div>
+    </section>
+
+    <section class="card" data-rule="checkout">
+      <div class="head">
+        <h2>Check-out reminder</h2>
+        <label class="toggle"><input type="checkbox" data-field="enabled"> On</label>
+      </div>
+      <p class="muted">Remind me to check out — repeats until I check out.</p>
+      <div class="grid">
+        <label>Start at <input type="time" data-field="start"></label>
+        <label>Repeat every (minutes, 0 = once) <input type="number" min="0" max="240" data-field="repeatMinutes"></label>
+        <label>Max reminders (0 = until done) <input type="number" min="0" max="50" data-field="maxReminders"></label>
+        <label>Stop at <input type="time" data-field="stop"></label>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button id="save" class="btn">Save</button>
+      <button id="test" class="btn ghost">Send test notification</button>
+      <button id="reset" class="btn ghost">Reset to defaults</button>
+      <span id="msg" class="muted"></span>
+    </div>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

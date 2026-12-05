@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Cloudstine Portal Assistant",
+  "version": "1.0.3",
+  "description": "Quick check-in/out, hours badge, timesheet reminders and time-zone/clock warnings for the Cloudstine portal.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Cloudstine Portal",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "alarms",
+    "notifications",
+    "storage",
+    "geolocation",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://portal.cloudstine.com/*"
+  ]
+}
