@@ -8,7 +8,7 @@
 <body>
   <main>
     <h1>Reminder settings</h1>
-    <p class="muted">Times are India time (IST). A reminder repeats at the interval you set until the task is done or its stop time passes.</p>
+    <p class="muted">Changes save automatically. Times are India time (IST). A reminder repeats at the interval you set until the task is done or its stop time passes.</p>
 
     <label class="toggle top">
       <input type="checkbox" id="weekdaysOnly"> Weekdays only (no reminders on Saturday / Sunday)
@@ -48,8 +48,9 @@
         <label>Start at <input type="time" data-field="start"></label>
         <label>Repeat every (minutes, 0 = once) <input type="number" min="0" max="240" data-field="repeatMinutes"></label>
         <label>Max reminders (0 = until done) <input type="number" min="0" max="50" data-field="maxReminders"></label>
-        <label>Stop at <input type="time" data-field="stop"></label>
+        <label>Stop at (blank = until done) <input type="time" data-field="stop"></label>
       </div>
+      <label class="toggle top force"><input type="checkbox" data-field="forceReminder"> <span><b>Force reminder</b> — the portal is checked first and a finished task is skipped. Tick to still remind on schedule if the portal can't be reached; untick to send nothing then.</span></label>
     </section>
 
     <section class="card" data-rule="timesheet">
@@ -62,8 +63,9 @@
         <label>Start at <input type="time" data-field="start"></label>
         <label>Repeat every (minutes, 0 = once) <input type="number" min="0" max="240" data-field="repeatMinutes"></label>
         <label>Max reminders (0 = until done) <input type="number" min="0" max="50" data-field="maxReminders"></label>
-        <label>Stop at <input type="time" data-field="stop"></label>
+        <label>Stop at (blank = until done) <input type="time" data-field="stop"></label>
       </div>
+      <label class="toggle top force"><input type="checkbox" data-field="forceReminder"> <span><b>Force reminder</b> — the portal is checked first and a finished task is skipped. Tick to still remind on schedule if the portal can't be reached; untick to send nothing then.</span></label>
     </section>
 
     <section class="card" data-rule="checkout">
@@ -76,12 +78,13 @@
         <label>Start at <input type="time" data-field="start"></label>
         <label>Repeat every (minutes, 0 = once) <input type="number" min="0" max="240" data-field="repeatMinutes"></label>
         <label>Max reminders (0 = until done) <input type="number" min="0" max="50" data-field="maxReminders"></label>
-        <label>Stop at <input type="time" data-field="stop"></label>
+        <label>Stop at (blank = until done) <input type="time" data-field="stop"></label>
       </div>
+      <label class="toggle top force"><input type="checkbox" data-field="forceReminder"> <span><b>Force reminder</b> — the portal is checked first and a finished task is skipped. Tick to still remind on schedule if the portal can't be reached; untick to send nothing then.</span></label>
     </section>
 
     <div class="actions">
-      <button id="save" class="btn">Save</button>
+      <button id="save" class="btn">Save now</button>
       <button id="test" class="btn ghost">Send test notification</button>
       <button id="reset" class="btn ghost">Reset to defaults</button>
       <span id="msg" class="muted"></span>

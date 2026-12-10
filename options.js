@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, loadSettings } from "./lib.js";
+import { DEFAULT_SETTINGS, getSession, loadPendingApprovals, loadSettings } from "./lib.js";
 
 const RULES = ["checkin", "timesheet", "checkout"];
 const $ = (sel) => document.querySelector(sel);
@@ -28,18 +28,25 @@ function read() {
       out[rule][f] = input.type === "checkbox" ? input.checked
         : f === "repeatMinutes" ? Math.max(0, Math.min(240, Number(input.value) || 0))
         : f === "maxReminders" ? Math.max(0, Math.min(50, Number(input.value) || 0))
-        : input.value || DEFAULT_SETTINGS[rule][f];
+        : f === "stop" ? input.value : input.value || DEFAULT_SETTINGS[rule][f];
     }
   }
   return out;
 }
 
-$("#save").addEventListener("click", async () => {
+async function save() {
   await chrome.storage.sync.set({ settings: read() });
   chrome.runtime.sendMessage({ type: "refresh" });
   msg("Saved ✓");
-});
+}
+// Autosave: every change is stored shortly after you stop typing.
+let saveTimer = null;
+const autosave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); };
+document.querySelector("main").addEventListener("input", autosave);
+document.querySelector("main").addEventListener("change", autosave);
+$("#save").addEventListener("click", () => { clearTimeout(saveTimer); save(); });
 $("#reset").addEventListener("click", async () => {
+  clearTimeout(saveTimer);
   await chrome.storage.sync.remove("settings");
   fill(await loadSettings());
   msg("Defaults restored");
@@ -54,3 +61,15 @@ $("#test").addEventListener("click", () => {
 });
 
 fill(await loadSettings());
+
+// The approvals badge only makes sense for people who can approve leave / timesheets / travel / expenses
+// (same rule as the portal's My Inbox). Hide that choice for everyone else.
+try {
+  const session = await getSession();
+  const a = session ? await loadPendingApprovals(session) : null;
+  if (a && !a.visible) {
+    const opt = $('#badgeMode option[value="approvals"]');
+    if (opt) { opt.disabled = true; opt.hidden = true; }
+    if ($("#badgeMode").value === "approvals") $("#badgeMode").value = "hours";
+  }
+} catch { /* leave both choices if we can't tell */ }

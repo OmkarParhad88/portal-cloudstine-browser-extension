@@ -107,22 +107,25 @@ export const DEFAULT_SETTINGS = {
   soundEnabled: true,   // play a different chime for each reminder
   soundVolume: 100,     // 0–100 (full volume by default)
   badgeMode: "hours",   // what the toolbar badge shows: "hours" worked today, or pending "approvals"
-  // start/stop are India-time "HH:MM"; repeatMinutes 0 = remind once; maxReminders 0 = until done / stop time.
-  checkin:   { enabled: true, start: "09:00", repeatMinutes: 10, maxReminders: 0, stop: "10:30" },
-  timesheet: { enabled: true, start: "17:00", repeatMinutes: 20, maxReminders: 0, stop: "18:15" },
-  checkout:  { enabled: true, start: "18:30", repeatMinutes: 10, maxReminders: 3, stop: "20:00" },
+  // forceReminder: true (default) = remind on schedule even if the portal is unreachable; false = remind only from portal data.
+  // start/stop are India-time "HH:MM"; stop "" = no stop time (keep reminding until done, end of day); repeatMinutes 0 = remind once; maxReminders 0 = until done / stop time.
+  checkin:   { enabled: true, start: "09:00", repeatMinutes: 5, maxReminders: 0, stop: "", forceReminder: true },
+  timesheet: { enabled: true, start: "17:00", repeatMinutes: 10, maxReminders: 0, stop: "18:15", forceReminder: true },
+  checkout:  { enabled: true, start: "18:00", repeatMinutes: 5, maxReminders: 0, stop: "20:00", forceReminder: true },
 };
 
 export async function loadSettings() {
   const { settings } = await chrome.storage.sync.get("settings");
+  // earlier versions had one global flag (and its opposite, "liveCheck"); use it for rules that have no own value yet
+  const legacyForce = settings?.forceReminder ?? (settings?.liveCheck !== undefined ? !settings.liveCheck : true);
   return {
     weekdaysOnly: settings?.weekdaysOnly ?? DEFAULT_SETTINGS.weekdaysOnly,
     badgeMode: settings?.badgeMode ?? DEFAULT_SETTINGS.badgeMode,
     soundEnabled: settings?.soundEnabled ?? DEFAULT_SETTINGS.soundEnabled,
     soundVolume: settings?.soundVolume ?? DEFAULT_SETTINGS.soundVolume,
-    checkin:   { ...DEFAULT_SETTINGS.checkin,   ...settings?.checkin },
-    timesheet: { ...DEFAULT_SETTINGS.timesheet, ...settings?.timesheet },
-    checkout:  { ...DEFAULT_SETTINGS.checkout,  ...settings?.checkout },
+    checkin:   { ...DEFAULT_SETTINGS.checkin,   ...settings?.checkin, forceReminder: settings?.checkin?.forceReminder ?? legacyForce },
+    timesheet: { ...DEFAULT_SETTINGS.timesheet, ...settings?.timesheet, forceReminder: settings?.timesheet?.forceReminder ?? legacyForce },
+    checkout:  { ...DEFAULT_SETTINGS.checkout,  ...settings?.checkout, forceReminder: settings?.checkout?.forceReminder ?? legacyForce },
   };
 }
 

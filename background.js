@@ -63,6 +63,7 @@ async function refresh() {
   const session = await getSession();
   if (!session) {
     setBadge("!", "#dc2626", "Cloudstine Portal — sign in to the portal");
+    await runReminders(null, null, null);   // schedule-only reminders still work without the portal
     return;
   }
 
@@ -72,6 +73,7 @@ async function refresh() {
   } catch (e) {
     if (e.code === 401) setBadge("!", "#dc2626", "Cloudstine Portal — session expired, open the portal to sign in again");
     else setBadge("?", "#71717a", "Cloudstine Portal — couldn't reach the server");
+    await runReminders(null, null, session);   // portal unreachable: strict mode stays quiet, otherwise remind on schedule
     return;
   }
 
@@ -92,49 +94,77 @@ async function refresh() {
     setBadge(hoursLabel, attendance.isCheckedIn ? "#16a34a" : "#0a0a0a", tooltip);
   }
 
-  await runReminders(attendance, timesheetHours);
+  await runReminders(attendance, timesheetHours, session);
 }
 
 /**
  * Reminders are configurable (options page). Each one repeats every `repeatMinutes` from its start time,
  * until the thing it's about is done or its stop time passes.
+ *
+ * Both modes check the portal first and skip a reminder that is already done. They differ when the portal
+ * can't be reached: Force reminder OFF = strict, no reminder (only portal data counts);
+ * Force reminder ON = remind on the schedule anyway.
  */
-async function runReminders(attendance, timesheetHours) {
+async function runReminders(attendance, timesheetHours, session) {
   const settings = await loadSettings();
   const now = istParts();
   if (settings.weekdaysOnly && isWeekend(now.weekday)) return;
   const nowMin = now.hour * 60 + now.minute;
   const day = now.ymd;
 
+  const known = !!attendance;   // portal data available for this run
   const rules = [
     {
       id: "checkin", cfg: settings.checkin, title: "Time to check in",
       message: "You haven't checked in today. Click to open the portal.", path: "/me",
-      pending: attendance.isCheckedIn === false && (attendance.sessions?.length ?? 0) === 0,
+      isPending: (a) => a.attendance.isCheckedIn === false && (a.attendance.sessions?.length ?? 0) === 0,
     },
     {
       id: "timesheet", cfg: settings.timesheet, title: "Timesheet pending",
       message: "You haven't filled today's timesheet yet. Click to open it.", path: "/my-timesheet",
-      pending: timesheetHours === 0,
+      isPending: (a) => a.timesheetHours === 0,
     },
     {
       id: "checkout", cfg: settings.checkout, title: "Still checked in",
       message: "You're still checked in. Don't forget to check out.", path: "/me",
-      pending: attendance.isCheckedIn === true,
+      isPending: (a) => a.attendance.isCheckedIn === true,
     },
   ];
 
   for (const r of rules) {
     if (!r.cfg.enabled) continue;
-    if (!r.pending) { await clearReminder(day, r.id); continue; }   // done — stop nagging
+    if (known && !r.isPending({ attendance, timesheetHours })) {   // portal says it's done — stop nagging
+      await clearReminder(day, r.id);
+      continue;
+    }
+    const strict = !r.cfg.forceReminder;        // strict: no portal data, no reminder
+    if (!known && strict) continue;   // strict: no portal data, no reminder
     const start = toMinutes(r.cfg.start);
-    const stop = toMinutes(r.cfg.stop);
+    const stop = r.cfg.stop ? toMinutes(r.cfg.stop) : 24 * 60;   // blank = until done
     if (nowMin < start || nowMin > stop) continue;
     const repeat = Number(r.cfg.repeatMinutes) || 0;
     const slot = repeat > 0 ? Math.floor((nowMin - start) / repeat) : 0;
     const max = Number(r.cfg.maxReminders) || 0;      // 0 = no limit
     if (max > 0 && slot >= max) continue;              // already sent the allowed number
-    await notifyOnce(`${day}:${r.id}:${slot}`, r.title, r.message, `sounds/${r.id}.wav`);
+    const key = `${day}:${r.id}:${slot}`;
+    if (!(await confirmLive(session, r, key, strict))) continue;   // fresh portal check right before sending
+    await notifyOnce(key, r.title, r.message, `sounds/${r.id}.wav`);
+  }
+}
+
+/**
+ * Fresh portal check right before sending, so a check-in made seconds ago never gets a reminder.
+ * Returns true when the reminder should go out. If the portal can't be asked (offline, signed out, error):
+ * strict (Force reminder off for that reminder) stays quiet; otherwise fall back to the schedule and remind.
+ */
+async function confirmLive(session, rule, key, strict) {
+  const { sent } = await chrome.storage.local.get("sent");
+  if (sent?.[key]) return false;                  // already sent this slot, no need to ask
+  if (!session) return !strict;
+  try {
+    return rule.isPending(await loadToday(session));
+  } catch {
+    return !strict;
   }
 }
 
